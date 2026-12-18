@@ -1162,7 +1162,7 @@ issue_or_check_certificate() {
   old_fingerprint="$(certificate_fingerprint "$MASTER_CERT_FILE")"
   export CF_Token="$CF_TOKEN"
 
-  acme_args=(--issue --server letsencrypt --dns dns_cf --keylength ec-256)
+  acme_args=(--issue --server letsencrypt --dns dns_cf --keylength ec-384)
   for domain in "${DOMAINS[@]}"; do
     acme_args+=(-d "$domain" -d "*.${domain}")
   done
