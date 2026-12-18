@@ -1025,13 +1025,32 @@ validate_loaded_domains() {
 
 install_self() {
   local source_path="$SCRIPT_SOURCE"
+  local downloaded_file=""
+  local source_url="https://raw.githubusercontent.com/mmdkevin/Marzban-Wildcard-SSL/main/install.sh"
 
   if [[ "$source_path" != /* ]]; then
     source_path="$(pwd)/$source_path"
   fi
-  [[ -r "$source_path" ]] || die "$(tr_text self_copy_failed)"
 
-  install -D -m 0755 "$source_path" "$INSTALLED_SCRIPT"
+  if [[ ! -f "$source_path" || ! -s "$source_path" || ! -r "$source_path" ]]; then
+    downloaded_file="$(mktemp)"
+
+    if ! curl -fsSL "$source_url" -o "$downloaded_file"; then
+      rm -f "$downloaded_file"
+      die "$(tr_text self_copy_failed)"
+    fi
+
+    source_path="$downloaded_file"
+  fi
+
+  if [[ ! -s "$source_path" ]] || ! bash -n "$source_path"; then
+    [[ -z "$downloaded_file" ]] || rm -f "$downloaded_file"
+    die "$(tr_text self_copy_failed)"
+  fi
+
+  atomic_copy "$source_path" "$INSTALLED_SCRIPT" 0755
+
+  [[ -z "$downloaded_file" ]] || rm -f "$downloaded_file"
 }
 
 install_cron() {
